@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Clientes con Deudas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 0 10px #ccc;
+            border-radius: 8px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .login-form, .main-content, .register-form {
+            display: none;
+        }
+        input, select, button {
+            padding: 8px;
+            margin: 5px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: center;
+        }
+        .btn-edit {
+            background-color: #fdd835;
+            border: none;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .btn-delete {
+            background-color: #e53935;
+            border: none;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+        }
+        .btn-logout {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            float: right;
+            cursor: pointer;
+        }
+        .estado-pendiente {
+            color: red;
+        }
+        .estado-pagado {
+            color: green;
+        }
+        .estado-abonado {
+            color: orange;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Gestión de Clientes con Deudas</h2>
+
+        <div class="login-form">
+            <h3>Iniciar Sesión</h3>
+            <input type="text" id="loginUser" placeholder="Usuario">
+            <input type="password" id="loginPass" placeholder="Contraseña">
+            <button onclick="login()">Entrar</button>
+            <p>¿No tienes cuenta? <a href="#" onclick="showRegister()">Crear usuario</a></p>
+        </div>
+
+        <div class="register-form">
+            <h3>Crear Nuevo Usuario</h3>
+            <input type="text" id="newUser" placeholder="Nuevo usuario">
+            <input type="password" id="newPass" placeholder="Nueva contraseña">
+            <button onclick="register()">Registrar</button>
+            <p><a href="#" onclick="showLogin()">Volver al login</a></p>
+        </div>
+
+        <div class="main-content">
+            <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+            <h3>Agregar Cliente</h3>
+            <input type="text" id="nombre" placeholder="Nombre">
+            <input type="number" id="deuda" placeholder="Monto de deuda">
+            <input type="date" id="fecha">
+            <select id="estado">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Pagado">Pagado</option>
+                <option value="Abonado">Abonado</option>
+            </select>
+            <input type="text" id="notas" placeholder="Notas">
+            <button onclick="agregarCliente()">Agregar</button>
+
+            <h3>Buscar por nombre</h3>
+            <input type="text" id="busqueda" onkeyup="filtrarTabla()" placeholder="Buscar cliente...">
+
+            <table id="tablaClientes">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Deuda</th>
+                        <th>Fecha</th>
+                        <th>Estado</th>
+                        <th>Notas</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let usuarios = {
+            "admin": "1234",
+            "javier": "clave"
+        };
+
+        function showLogin() {
+            document.querySelector('.login-form').style.display = 'block';
+            document.querySelector('.register-form').style.display = 'none';
+        }
+
+        function showRegister() {
+            document.querySelector('.login-form').style.display = 'none';
+            document.querySelector('.register-form').style.display = 'block';
+        }
+
+        function login() {
+            const user = document.getElementById('loginUser').value;
+            const pass = document.getElementById('loginPass').value;
+            if (usuarios[user] && usuarios[user] === pass) {
+                document.querySelector('.login-form').style.display = 'none';
+                document.querySelector('.main-content').style.display = 'block';
+            } else {
+                alert("Usuario o contraseña incorrectos");
+            }
+        }
+
+        function logout() {
+            document.querySelector('.main-content').style.display = 'none';
+            showLogin();
+        }
+
+        function register() {
+            const newUser = document.getElementById('newUser').value;
+            const newPass = document.getElementById('newPass').value;
+            if (newUser && newPass) {
+                usuarios[newUser] = newPass;
+                alert("Usuario creado exitosamente");
+                showLogin();
+            } else {
+                alert("Por favor completa todos los campos");
+            }
+        }
+
+        function agregarCliente() {
+            const nombre = document.getElementById('nombre').value;
+            const deuda = document.getElementById('deuda').value;
+            const fecha = document.getElementById('fecha').value;
+            const estado = document.getElementById('estado').value;
+            const notas = document.getElementById('notas').value;
+
+            const tabla = document.getElementById('tablaClientes').getElementsByTagName('tbody')[0];
+            const fila = tabla.insertRow();
+
+            fila.innerHTML = `
+                <td>${nombre}</td>
+                <td>${deuda}</td>
+                <td>${fecha}</td>
+                <td class="estado-${estado.toLowerCase()}">${estado}</td>
+                <td>${notas}</td>
+                <td>
+                    <button class="btn-edit" onclick="editarCliente(this)">Editar</button>
+                    <button class="btn-delete" onclick="eliminarCliente(this)">Eliminar</button>
+                </td>
+            `;
+        }
+
+        function editarCliente(btn) {
+            const fila = btn.parentNode.parentNode;
+            const celdas = fila.getElementsByTagName('td');
+            document.getElementById('nombre').value = celdas[0].innerText;
+            document.getElementById('deuda').value = celdas[1].innerText;
+            document.getElementById('fecha').value = celdas[2].innerText;
+            document.getElementById('estado').value = celdas[3].innerText;
+            document.getElementById('notas').value = celdas[4].innerText;
+            fila.remove();
+        }
+
+        function eliminarCliente(btn) {
+            const fila = btn.parentNode.parentNode;
+            fila.remove();
+        }
+
+        function filtrarTabla() {
+            const filtro = document.getElementById('busqueda').value.toLowerCase();
+            const filas = document.querySelectorAll('#tablaClientes tbody tr');
+            filas.forEach(fila => {
+                const nombre = fila.cells[0].innerText.toLowerCase();
+                fila.style.display = nombre.includes(filtro) ? '' : 'none';
+            });
+        }
+
+        // Mostrar login al cargar
+        showLogin();
+    </script>
+</body>
+</html>
